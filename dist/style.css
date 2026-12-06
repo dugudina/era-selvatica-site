@@ -932,6 +932,7 @@ html:has(.events-photo-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 540px) {
   .contact-form { grid-template-columns: minmax(0, 1fr); }
+  .contact-form :is(input, select) { font-size: 1rem; }
 }
 
 .contact-links .button {
@@ -968,54 +969,98 @@ html:has(.events-photo-dialog[open]) { overflow: hidden; }
 }
 
 
-.service-header,
-.service-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .65rem 1.25rem;
+[data-service="aniversario-de-15-anos"] {
+  --service-background-wide: url("assets/fundo-aniversario-de-15-anos-pc.jpg");
+  --service-background-tall: url("assets/fundo-aniversario-de-15-anos-celular.jpg");
 }
 
-.service-header {
-  justify-content: space-between;
-  align-items: baseline;
-  padding-block: 1.25rem;
-  border-bottom: 1px solid rgb(255 255 255 / 18%);
+[data-service="aniversario-de-18-anos"] {
+  --service-background-wide: url("assets/fundo-aniversario-de-18-anos-pc.jpg");
+  --service-background-tall: url("assets/fundo-aniversario-de-18-anos-celular.jpg");
 }
 
-.service-header > a {
-  color: var(--white);
-  font-weight: 700;
-  text-decoration: none;
+[data-service="aniversario-de-40-anos"] {
+  --service-background-wide: url("assets/fundo-aniversario-de-40-anos-pc.jpg");
+  --service-background-tall: url("assets/fundo-aniversario-de-40-anos-celular.jpg");
+}
+
+[data-service="aniversario-de-50-anos"] {
+  --service-background-wide: url("assets/fundo-aniversario-de-50-anos-pc.jpg");
+  --service-background-tall: url("assets/fundo-aniversario-de-50-anos-celular.jpg");
+}
+
+[data-service="aniversario-de-60-anos"] {
+  --service-background-wide: url("assets/fundo-aniversario-de-60-anos-pc.jpg");
+  --service-background-tall: url("assets/fundo-aniversario-de-60-anos-celular.jpg");
+}
+
+[data-service="apresentacao-acustica"] {
+  --service-background-wide: url("assets/fundo-apresentacao-acustica-pc.jpg");
+  --service-background-tall: url("assets/fundo-apresentacao-acustica-celular.jpg");
+}
+
+[data-service="casamentos"] {
+  --service-background-wide: url("assets/fundo-casamentos-pc.jpg");
+  --service-background-tall: url("assets/fundo-casamentos-celular.jpg");
+}
+
+[data-service="eventos-corporativos"] {
+  --service-background-wide: url("assets/fundo-eventos-corporativos-pc.jpg");
+  --service-background-tall: url("assets/fundo-eventos-corporativos-celular.jpg");
+}
+
+.service-layout { min-height: 100svh; }
+
+.service-layout::before {
+  --service-background: var(--service-background-wide);
+  inset: 0 0 auto;
+  height: min(100%, 72rem);
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 12%), rgb(0 0 0 / 25%) 50%, var(--background)),
+    var(--service-background) center top / cover no-repeat;
+  filter: none;
+  opacity: 1;
 }
 
 .service-page {
+  max-width: 46rem;
   padding-block: clamp(2rem, 6vw, 5rem);
 }
 
-.service-hero {
-  display: grid;
-  align-items: center;
-  gap: 1.5rem;
+.service-page h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
 }
 
-.service-hero h1 {
-  font-size: clamp(2rem, 5vw, 4rem);
-  line-height: 1.08;
-}
-
-.service-hero img {
+.service-page img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.service-page section {
+.service-copy {
   max-width: 68ch;
-  margin-block: 2rem;
+  margin-block-start: 1.5rem;
+  line-height: 1.6;
+  text-shadow: 0 1px 4px #000;
 }
 
-@media (min-width: 760px) {
-  .service-hero { grid-template-columns: 1fr 1fr; }
+.service-copy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .service-layout::before {
+    --service-background: var(--service-background-tall);
+    height: min(100%, 58rem);
+  }
+
+  .service-page h1 { margin-bottom: 1rem; }
+  .service-copy { margin-block-start: 1rem; }
 }
 
 html.header-assembled {

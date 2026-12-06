@@ -12,6 +12,64 @@
   ];
   const message = form.elements.namedItem('text');
   const greeting = message.value;
+  const viewport = window.visualViewport;
+  const menu = document.querySelector('.site-menu');
+  let visibilityFrame = 0;
+  const fieldSelector = 'input:not([type="hidden"]), select';
+  let tappedPosition;
+  let focusedPosition;
+
+  function keepFocusedFieldVisible() {
+    visibilityFrame = 0;
+    const field = focusedPosition?.field;
+    if (!field || document.activeElement !== field) return;
+
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const visibleTop = Math.max(viewportTop, menu.getBoundingClientRect().bottom);
+    const visibleBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+    const bounds = field.getBoundingClientRect();
+    if (visibleBottom - visibleTop < bounds.height) return;
+
+    if (field.matches('input')) {
+      inputViewport = { top: viewportTop, visibleTop, bottom: visibleBottom, height: visibleBottom - viewportTop };
+    }
+
+    const targetTop = Math.min(visibleBottom - bounds.height,
+      Math.max(visibleTop, viewportTop + focusedPosition.top));
+    focusedPosition.top = targetTop - viewportTop;
+    const distance = bounds.top - targetTop;
+    if (Math.abs(distance) >= 1) window.scrollBy({ top: distance, behavior: 'instant' });
+  }
+
+  function scheduleFieldVisibility() {
+    if (!visibilityFrame) visibilityFrame = requestAnimationFrame(keepFocusedFieldVisible);
+  }
+
+  function fieldPosition(field) {
+    return { field, top: field.getBoundingClientRect().top - (viewport?.offsetTop ?? 0) };
+  }
+
+  form.addEventListener('pointerdown', event => {
+    const field = event.target.closest(fieldSelector) ?? event.target.closest('label')?.control;
+    // Capture the position before the browser moves the page to focus the field.
+    tappedPosition = field?.matches(fieldSelector) ? fieldPosition(field) : null;
+    if (field && field === document.activeElement) {
+      focusedPosition = tappedPosition;
+      scheduleFieldVisibility();
+    }
+  });
+  form.addEventListener('pointercancel', () => { tappedPosition = null; });
+  form.addEventListener('keydown', () => { tappedPosition = null; });
+  form.addEventListener('focusin', event => {
+    const field = event.target;
+    focusedPosition = field.matches(fieldSelector)
+      ? (tappedPosition?.field === field ? tappedPosition : fieldPosition(field))
+      : null;
+    tappedPosition = null;
+    if (focusedPosition) scheduleFieldVisibility();
+  });
+  window.addEventListener('resize', scheduleFieldVisibility);
+  viewport?.addEventListener('resize', scheduleFieldVisibility);
 
   date.addEventListener('input', () => {
     date.setCustomValidity('');
